@@ -1,7 +1,7 @@
 import "./style.css";
 import { catalogue } from "./catalogue.ts";
 import { formatPrix } from "./outils.ts";
-import { ajouterAuPanier, retirerDuPanier, nombreArticles, totalPanier } from "./panier.ts";
+import { ajouterAuPanier, retirerDuPanier, nombreArticles, totalPanier, quantiteDans } from "./panier.ts";
 import type { LignePanier, Produit } from "./types.ts";
 
 function trouver<T extends HTMLElement>(selecteur: string): T {
@@ -16,25 +16,48 @@ const zoneTotal = trouver<HTMLElement>("#total");
 const compteur = trouver<HTMLSpanElement>("#compteur");
 const champRecherche = trouver<HTMLInputElement>("#recherche");
 const filtreCategorie = trouver<HTMLSelectElement>("#filtre-categorie");
+const messagePanierVide = document.getElementById("message-panier-vide") as HTMLParagraphElement;
+const boutonViderPanier = document.getElementById("btnVider") as HTMLButtonElement;
+const affichageNombreArticles = document.getElementById("nombre-articles") as HTMLSpanElement;
 let panier: LignePanier[] = [];
 
 function creerCarte(produit: Produit): HTMLElement {
   const carte = document.createElement("article");
   carte.className = "carte";
+
   const titre = document.createElement("h3");
   titre.textContent = produit.nom;
+
   const prix = document.createElement("p");
   prix.className = "prix";
   prix.textContent = formatPrix(produit.prix);
+
+  const quantite = quantiteDans(panier, produit.id);
+  const reste = Math.max(0, produit.stock - quantite);
+  const stock = document.createElement("p");
+  stock.className = "stock";
+
   const bouton = document.createElement("button");
   bouton.type = "button";
-  bouton.textContent = produit.stock === 0 ? "Épuisé" : "Ajouter au panier";
-  bouton.disabled = produit.stock === 0;
-  bouton.addEventListener("click", () => {
-    panier = ajouterAuPanier(panier, produit);
-    afficherPanier();
-  });
-  carte.append(titre, prix, bouton);
+  if (produit.stock === 0) {
+    stock.textContent = "Rupture de stock";
+    bouton.textContent = "Épuisé";
+    bouton.disabled = true;
+  } else if (reste === 0) {
+    stock.textContent = "Tout le stock est dans votre panier";
+    bouton.textContent = "Stock atteint";
+    bouton.disabled = true;
+  } else {
+    stock.textContent = reste <= 3 ? `Plus que ${reste} disponible(s)` : `En stock : ${reste}`;
+    bouton.textContent = "Ajouter au panier";
+    bouton.addEventListener("click", () => {
+      panier = ajouterAuPanier(panier, produit);
+      afficherPanier();
+      afficherCatalogue();
+    });
+  }
+
+  carte.append(titre, prix, stock, bouton);
   return carte;
 }
 
@@ -70,74 +93,36 @@ function creerLignePanier(ligne: LignePanier): HTMLLIElement {
   boutonRetirer.addEventListener("click", () => {
     panier = retirerDuPanier(panier, ligne.produit.id);
     afficherPanier();
+    afficherCatalogue();
   });
   item.append(boutonRetirer);
   return item;
+}
+
+function mettreAJourEtatPanier(): void {
+  const panierEstVide = panier.length === 0;
+  messagePanierVide.hidden = !panierEstVide;
+  boutonViderPanier.disabled = panierEstVide;
+  affichageNombreArticles.textContent = String(nombreArticles(panier));
 }
 
 function afficherPanier(): void {
   listePanier.replaceChildren(...panier.map(creerLignePanier));
   zoneTotal.textContent = formatPrix(totalPanier(panier));
   compteur.textContent = String(nombreArticles(panier));
+  mettreAJourEtatPanier();
 }
 
 champRecherche.addEventListener("input", afficherCatalogue);
 filtreCategorie.addEventListener("change", afficherCatalogue);
-afficherCatalogue();
-afficherPanier();
-// Récupération des éléments HTML
-const messagePanierVide = document.getElementById(
-    "message-panier-vide"
-) as HTMLParagraphElement;
-
-const boutonViderPanier = document.getElementById(
-    "btn-vider-panier"
-) as HTMLButtonElement;
-
-const affichageNombreArticles = document.getElementById(
-    "nombre-articles"
-) as HTMLSpanElement;
-
-
-// Mise à jour de l'affichage du panier
-function mettreAJourEtatPanier(): void {
-
-    const panierEstVide = panier.length === 0;
-
-    // Afficher ou cacher le message
-    messagePanierVide.hidden = !panierEstVide;
-
-    // Désactiver le bouton si le panier est vide
-    boutonViderPanier.disabled = panierEstVide;
-
-    // Actualiser le nombre d'articles
-    affichageNombreArticles.textContent = String(
-        panier.reduce((total, ligne) => total + ligne.quantite, 0)
-    );
-}
-
-
-// Bouton pour vider le panier
 boutonViderPanier.addEventListener("click", () => {
-
-    const confirmation = confirm(
-        "Voulez-vous vraiment vider votre panier ?"
-    );
-
-    if (confirmation) {
-
-        // Vider le panier
-        panier = [];
-
-        // Actualiser les affichages
-        mettreAJourEtatPanier();
-
-        afficherPanier();
-
-        afficherCatalogue();
-    }
+  const confirmation = confirm("Voulez-vous vraiment vider votre panier ?");
+  if (confirmation) {
+    panier = [];
+    afficherPanier();
+    afficherCatalogue();
+  }
 });
 
-
-// Affichage initial
-mettreAJourEtatPanier();
+afficherCatalogue();
+afficherPanier();
