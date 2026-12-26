@@ -1,8 +1,8 @@
 import "./style.css";
 import { catalogue } from "./catalogue.ts";
-import { formatPrix } from "./outils.ts";
+import { estTri, formatPrix, trierProduits } from "./outils.ts";
 import { ajouterAuPanier, retirerDuPanier, nombreArticles, totalPanier, quantiteDans, changerQuantite } from "./panier.ts";
-import type { LignePanier, Produit } from "./types.ts";
+import type { LignePanier, Produit, Tri } from "./types.ts";
 
 function trouver<T extends HTMLElement>(selecteur: string): T {
   const element = document.querySelector<T>(selecteur);
@@ -16,10 +16,12 @@ const zoneTotal = trouver<HTMLElement>("#total");
 const compteur = trouver<HTMLSpanElement>("#compteur");
 const champRecherche = trouver<HTMLInputElement>("#recherche");
 const filtreCategorie = trouver<HTMLSelectElement>("#filtre-categorie");
+const choixTri = trouver<HTMLSelectElement>("#tri");
 const messagePanierVide = document.getElementById("message-panier-vide") as HTMLParagraphElement;
 const boutonViderPanier = document.getElementById("btnVider") as HTMLButtonElement;
 const affichageNombreArticles = document.getElementById("nombre-articles") as HTMLSpanElement;
 let panier: LignePanier[] = [];
+let triActuel: Tri = "aucun";
 
 function creerCarte(produit: Produit): HTMLElement {
   const carte = document.createElement("article");
@@ -64,10 +66,11 @@ function creerCarte(produit: Produit): HTMLElement {
 function produitsAffiches(): Produit[] {
   const recherche = champRecherche.value.trim().toLowerCase();
   const categorie = filtreCategorie.value;
-  return catalogue.filter((produit) =>
+  const produitsFiltres = catalogue.filter((produit) =>
     (categorie === "toutes" || produit.categorie === categorie) &&
     produit.nom.toLowerCase().includes(recherche),
   );
+  return trierProduits(produitsFiltres, triActuel);
 }
 
 function afficherCatalogue(): void {
@@ -141,6 +144,13 @@ function afficherPanier(): void {
 
 champRecherche.addEventListener("input", afficherCatalogue);
 filtreCategorie.addEventListener("change", afficherCatalogue);
+choixTri.addEventListener("change", () => {
+  const valeur = choixTri.value;
+  if (estTri(valeur)) {
+    triActuel = valeur;
+    afficherCatalogue();
+  }
+});
 boutonViderPanier.addEventListener("click", () => {
   const confirmation = confirm("Voulez-vous vraiment vider votre panier ?");
   if (confirmation) {
