@@ -1,7 +1,7 @@
 import "./style.css";
 import { catalogue } from "./catalogue.ts";
 import { formatPrix } from "./outils.ts";
-import { ajouterAuPanier, retirerDuPanier, nombreArticles, totalPanier, quantiteDans } from "./panier.ts";
+import { ajouterAuPanier, retirerDuPanier, nombreArticles, totalPanier, quantiteDans, changerQuantite } from "./panier.ts";
 import type { LignePanier, Produit } from "./types.ts";
 
 function trouver<T extends HTMLElement>(selecteur: string): T {
@@ -84,9 +84,34 @@ function afficherCatalogue(): void {
 function creerLignePanier(ligne: LignePanier): HTMLLIElement {
   const item = document.createElement("li");
   const montantLigne = ligne.produit.prix * ligne.quantite;
-  item.append(document.createTextNode(
-    ligne.quantite + " x " + ligne.produit.nom + " : " + formatPrix(montantLigne) + " ",
-  ));
+
+  const boutonMoins = document.createElement("button");
+  boutonMoins.type = "button";
+  boutonMoins.textContent = "−";
+  boutonMoins.setAttribute("aria-label", `Diminuer la quantité de ${ligne.produit.nom}`);
+  boutonMoins.addEventListener("click", () => {
+    panier = changerQuantite(panier, ligne.produit.id, -1);
+    afficherPanier();
+    afficherCatalogue();
+  });
+
+  const quantite = document.createElement("span");
+  quantite.textContent = String(ligne.quantite);
+
+  const boutonPlus = document.createElement("button");
+  boutonPlus.type = "button";
+  boutonPlus.textContent = "+";
+  boutonPlus.disabled = ligne.quantite >= ligne.produit.stock;
+  boutonPlus.setAttribute("aria-label", `Augmenter la quantité de ${ligne.produit.nom}`);
+  boutonPlus.addEventListener("click", () => {
+    panier = changerQuantite(panier, ligne.produit.id, 1);
+    afficherPanier();
+    afficherCatalogue();
+  });
+
+  const details = document.createElement("span");
+  details.textContent = ` ${ligne.produit.nom} : ${formatPrix(montantLigne)} `;
+
   const boutonRetirer = document.createElement("button");
   boutonRetirer.type = "button";
   boutonRetirer.textContent = "Retirer";
@@ -95,10 +120,11 @@ function creerLignePanier(ligne: LignePanier): HTMLLIElement {
     afficherPanier();
     afficherCatalogue();
   });
-  item.append(boutonRetirer);
+
+  item.append(boutonMoins, document.createTextNode(" "), quantite,
+    document.createTextNode(" "), boutonPlus, details, boutonRetirer);
   return item;
 }
-
 function mettreAJourEtatPanier(): void {
   const panierEstVide = panier.length === 0;
   messagePanierVide.hidden = !panierEstVide;
@@ -126,3 +152,51 @@ boutonViderPanier.addEventListener("click", () => {
 
 afficherCatalogue();
 afficherPanier();
+/*
+import {
+    obtenirPanier,
+    calculerTotal,
+    nombreArticles,
+    retirerDuPanier,
+    modifierQuantite
+} from "./panier";
+
+import { afficherCatalogue } from "./catalogue";
+const boutonMoins = document.createElement("button");
+boutonMoins.textContent = "−";
+
+const quantiteElement = document.createElement("span");
+quantiteElement.textContent = String(ligne.quantite);
+
+const boutonPlus = document.createElement("button");
+boutonPlus.textContent = "+";
+
+boutonPlus.disabled =
+    ligne.quantite >= ligne.produit.stock;
+
+// Bouton moins
+boutonMoins.addEventListener("click", () => {
+    modifierQuantite(
+        ligne.produit.id,
+        ligne.quantite - 1
+    );
+
+    afficherPanier();
+    afficherCatalogue();
+});
+
+// Bouton plus
+boutonPlus.addEventListener("click", () => {
+    modifierQuantite(
+        ligne.produit.id,
+        ligne.quantite + 1
+    );
+
+    afficherPanier();
+    afficherCatalogue();
+});
+ligneElement.appendChild(boutonMoins);
+ligneElement.appendChild(quantiteElement);
+ligneElement.appendChild(boutonPlus);
+
+*/
