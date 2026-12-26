@@ -85,3 +85,59 @@ champRecherche.addEventListener("input", afficherCatalogue);
 filtreCategorie.addEventListener("change", afficherCatalogue);
 afficherCatalogue();
 afficherPanier();
+// Récupération des éléments HTML
+const messagePanierVide = document.getElementById(
+    "message-panier-vide"
+) as HTMLParagraphElement;
+
+const boutonViderPanier = document.getElementById(
+    "btn-vider-panier"
+) as HTMLButtonElement;
+
+const affichageNombreArticles = document.getElementById(
+    "nombre-articles"
+) as HTMLSpanElement;
+
+
+// Mise à jour de l'affichage du panier
+function mettreAJourEtatPanier(): void {
+
+    const panierEstVide = panier.length === 0;
+
+    // Afficher ou cacher le message
+    messagePanierVide.hidden = !panierEstVide;
+
+    // Désactiver le bouton si le panier est vide
+    boutonViderPanier.disabled = panierEstVide;
+
+    // Actualiser le nombre d'articles
+    affichageNombreArticles.textContent = String(
+        panier.reduce((total, ligne) => total + ligne.quantite, 0)
+    );
+}
+
+
+// Bouton pour vider le panier
+boutonViderPanier.addEventListener("click", () => {
+
+    const confirmation = confirm(
+        "Voulez-vous vraiment vider votre panier ?"
+    );
+
+    if (confirmation) {
+
+        // Vider le panier
+        panier = [];
+
+        // Actualiser les affichages
+        mettreAJourEtatPanier();
+
+        afficherPanier();
+
+        afficherCatalogue();
+    }
+});
+
+
+// Affichage initial
+mettreAJourEtatPanier();

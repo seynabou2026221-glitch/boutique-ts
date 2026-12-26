@@ -2,6 +2,7 @@ import type { LignePanier, Produit } from "./types.ts";
 
 export function ajouterAuPanier(panier: LignePanier[], produit: Produit): LignePanier[] {
   const ligneExistante = panier.find((ligne) => ligne.produit.id === produit.id);
+
   if (ligneExistante) {
     if (ligneExistante.quantite >= produit.stock) return panier;
     return panier.map((ligne) =>
@@ -10,6 +11,7 @@ export function ajouterAuPanier(panier: LignePanier[], produit: Produit): LigneP
         : ligne,
     );
   }
+
   if (produit.stock <= 0) return panier;
   return [...panier, { produit, quantite: 1 }];
 }
