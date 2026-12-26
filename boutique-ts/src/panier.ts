@@ -130,3 +130,12 @@ export function resumeCommande(
     };
 }
 */
+/* Ancien état global conservé :
+let panier: LignePanier[] = [];
+export function remplacerPanier(
+    nouveauPanier: LignePanier[]
+): void {
+    panier = nouveauPanier;
+}
+
+*/

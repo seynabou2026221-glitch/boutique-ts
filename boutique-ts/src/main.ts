@@ -3,6 +3,7 @@ import { catalogue } from "./catalogue.ts";
 import { estTri, formatPrix, trierProduits } from "./outils.ts";
 import { ajouterAuPanier, retirerDuPanier, nombreArticles, quantiteDans, changerQuantite, codeValide, resumeCommande, TAUX_REMISE_PROMO } from "./panier.ts";
 import type { LignePanier, Produit, Tri } from "./types.ts";
+import { panierVersTexte, texteVersPanier } from "./utils.ts";
 
 function trouver<T extends HTMLElement>(selecteur: string): T {
   const element = document.querySelector<T>(selecteur);
@@ -27,6 +28,22 @@ const messagePanierVide = document.getElementById("message-panier-vide") as HTML
 const boutonViderPanier = document.getElementById("btnVider") as HTMLButtonElement;
 const affichageNombreArticles = document.getElementById("nombre-articles") as HTMLSpanElement;
 let panier: LignePanier[] = [];
+function sauvegarderPanierActif(): void {
+  try {
+    localStorage.setItem("boutique-panier", panierVersTexte(panier));
+  } catch (erreur) {
+    console.error("Impossible de sauvegarder le panier :", erreur);
+  }
+}
+
+function chargerPanierActif(): void {
+  try {
+    panier = texteVersPanier(localStorage.getItem("boutique-panier"), catalogue);
+  } catch (erreur) {
+    console.error("Impossible de charger le panier :", erreur);
+    panier = [];
+  }
+}
 let codePromo = "";
 let triActuel: Tri = "aucun";
 
@@ -151,6 +168,7 @@ function afficherPanier(): void {
   zoneTotal.textContent = formatPrix(resume.total);
   compteur.textContent = String(nombreArticles(panier));
   mettreAJourEtatPanier();
+  sauvegarderPanierActif();
 }
 
 formulaireCodePromo.addEventListener("submit", (evenement) => {
@@ -183,6 +201,7 @@ boutonViderPanier.addEventListener("click", () => {
   }
 });
 
+chargerPanierActif();
 afficherCatalogue();
 afficherPanier();
 /*
@@ -325,4 +344,110 @@ formulairePromo?.addEventListener("submit", (event) => {
 
 afficherResumeCommande();
 function afficherPanier()
+*/
+/* Ancienne tentative de sauvegarde conservée :
+remplacerPanier
+panierVersTexte,
+texteVersPanier
+import {
+    panierVersTexte,
+    texteVersPanier
+} from "./utils";
+function sauvegarderPanier(): void {
+
+    try {
+
+        const texte = panierVersTexte(
+            obtenirPanier()
+        );
+
+        localStorage.setItem(
+            "boutique-panier",
+            texte
+        );
+
+    } catch (erreur) {
+
+        console.error(
+            "Impossible de sauvegarder le panier :",
+            erreur
+        );
+    }
+}
+function chargerPanier(): void {
+
+    try {
+
+        const texte = localStorage.getItem(
+            "boutique-panier"
+        );
+
+        const panierRestaure = texteVersPanier(
+            texte,
+            catalogue
+        );
+
+        remplacerPanier(panierRestaure);
+
+    } catch (erreur) {
+
+        console.error(
+            "Impossible de charger le panier :",
+            erreur
+        );
+
+        remplacerPanier([]);
+    }
+}
+chargerPanier();
+
+afficherPanier();
+afficherCatalogue();
+sauvegarderPanier();
+bouton.addEventListener("click", () => {
+
+    ajouterAuPanier(produit);
+
+    sauvegarderPanierActif();
+
+    afficherPanier();
+    afficherCatalogue();
+
+});
+boutonPlus.addEventListener("click", () => {
+
+    modifierQuantite(
+        ligne.produit.id,
+        ligne.quantite + 1
+    );
+
+    sauvegarderPanierActif();
+
+    afficherPanier();
+    afficherCatalogue();
+
+});
+boutonMoins.addEventListener("click", () => {
+
+    modifierQuantite(
+        ligne.produit.id,
+        ligne.quantite - 1
+    );
+
+    sauvegarderPanierActif();
+
+    afficherPanier();
+    afficherCatalogue();
+
+});
+boutonRetirer.addEventListener("click", () => {
+
+    retirerDuPanier(ligne.produit.id);
+
+    sauvegarderPanierActif();
+
+    afficherPanier();
+    afficherCatalogue();
+
+});
 */
