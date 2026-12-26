@@ -1,4 +1,4 @@
-import type { LignePanier, Produit } from "./types.ts";
+import type { LignePanier, Produit, Resume } from "./types.ts";
 
 export function quantiteDans(panier: LignePanier[], idProduit: number): number {
   return panier.find((ligne) => ligne.produit.id === idProduit)?.quantite ?? 0;
@@ -61,3 +61,72 @@ export function modifierQuantite(
   const quantiteActuelle = quantiteDans(panier, id);
   return changerQuantite(panier, id, nouvelleQuantite - quantiteActuelle);
 }
+export const CODE_PROMO = "TERANGA10";
+export const TAUX_REMISE_PROMO = 0.1;
+export const SEUIL_LIVRAISON_GRATUITE = 30_000;
+export const FRAIS_LIVRAISON = 2_000;
+
+export function codeValide(code: string): boolean {
+  return code.trim().toUpperCase() === CODE_PROMO;
+}
+
+export function resumeCommande(panier: LignePanier[], code: string): Resume {
+  const sousTotal = totalPanier(panier);
+  const remise = codeValide(code) ? Math.round(sousTotal * TAUX_REMISE_PROMO) : 0;
+  const montantApresRemise = sousTotal - remise;
+  const livraison = sousTotal === 0
+    ? 0
+    : montantApresRemise >= SEUIL_LIVRAISON_GRATUITE
+      ? 0
+      : FRAIS_LIVRAISON;
+
+  return {
+    sousTotal,
+    remise,
+    livraison,
+    total: montantApresRemise + livraison,
+  };
+}
+/* Ancienne version du résumé conservée :export const CODE_PROMO = "TERANGA10";
+
+export const TAUX_REMISE = 10;
+
+export const SEUIL_LIVRAISON = 30000;
+
+export const FRAIS_LIVRAISON = 2000;
+export function codeValide(code: string): boolean {
+    return code.trim().toUpperCase() === CODE_PROMO;
+}
+export function resumeCommande(
+    panier: LignePanier[],
+    code: string
+): Resume {
+
+    const sousTotal = panier.reduce(
+        (total, ligne) =>
+            total + ligne.produit.prix * ligne.quantite,
+        0
+    );
+
+    const remise = codeValide(code) && sousTotal > 0
+        ? Math.round(sousTotal * TAUX_REMISE / 100)
+        : 0;
+
+    const apresRemise = sousTotal - remise;
+
+    let livraison = 0;
+
+    if (sousTotal > 0 && apresRemise < SEUIL_LIVRAISON) {
+        livraison = FRAIS_LIVRAISON;
+    }
+
+    const total = apresRemise + livraison;
+
+    return {
+        sousTotal,
+        remise,
+        livraison,
+        total
+    };
+}
+*/

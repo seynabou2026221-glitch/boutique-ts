@@ -1,7 +1,7 @@
 import "./style.css";
 import { catalogue } from "./catalogue.ts";
 import { estTri, formatPrix, trierProduits } from "./outils.ts";
-import { ajouterAuPanier, retirerDuPanier, nombreArticles, totalPanier, quantiteDans, changerQuantite } from "./panier.ts";
+import { ajouterAuPanier, retirerDuPanier, nombreArticles, quantiteDans, changerQuantite, codeValide, resumeCommande, TAUX_REMISE_PROMO } from "./panier.ts";
 import type { LignePanier, Produit, Tri } from "./types.ts";
 
 function trouver<T extends HTMLElement>(selecteur: string): T {
@@ -13,6 +13,12 @@ function trouver<T extends HTMLElement>(selecteur: string): T {
 const zoneCatalogue = trouver<HTMLDivElement>("#catalogue");
 const listePanier = trouver<HTMLUListElement>("#lignes-panier");
 const zoneTotal = trouver<HTMLElement>("#total");
+const zoneSousTotal = trouver<HTMLElement>("#sous-total");
+const zoneRemise = trouver<HTMLElement>("#remise");
+const zoneLivraison = trouver<HTMLElement>("#livraison");
+const formulaireCodePromo = trouver<HTMLFormElement>("#form-code-promo");
+const champCodePromo = trouver<HTMLInputElement>("#code-promo");
+const messageCodePromo = trouver<HTMLParagraphElement>("#message-code-promo");
 const compteur = trouver<HTMLSpanElement>("#compteur");
 const champRecherche = trouver<HTMLInputElement>("#recherche");
 const filtreCategorie = trouver<HTMLSelectElement>("#filtre-categorie");
@@ -21,6 +27,7 @@ const messagePanierVide = document.getElementById("message-panier-vide") as HTML
 const boutonViderPanier = document.getElementById("btnVider") as HTMLButtonElement;
 const affichageNombreArticles = document.getElementById("nombre-articles") as HTMLSpanElement;
 let panier: LignePanier[] = [];
+let codePromo = "";
 let triActuel: Tri = "aucun";
 
 function creerCarte(produit: Produit): HTMLElement {
@@ -137,11 +144,27 @@ function mettreAJourEtatPanier(): void {
 
 function afficherPanier(): void {
   listePanier.replaceChildren(...panier.map(creerLignePanier));
-  zoneTotal.textContent = formatPrix(totalPanier(panier));
+  const resume = resumeCommande(panier, codePromo);
+  zoneSousTotal.textContent = formatPrix(resume.sousTotal);
+  zoneRemise.textContent = formatPrix(resume.remise);
+  zoneLivraison.textContent = resume.livraison === 0 ? "Offerte" : formatPrix(resume.livraison);
+  zoneTotal.textContent = formatPrix(resume.total);
   compteur.textContent = String(nombreArticles(panier));
   mettreAJourEtatPanier();
 }
 
+formulaireCodePromo.addEventListener("submit", (evenement) => {
+  evenement.preventDefault();
+  const codeSaisi = champCodePromo.value;
+  if (codeValide(codeSaisi)) {
+    codePromo = codeSaisi;
+    messageCodePromo.textContent = `Code ${codeSaisi.trim().toUpperCase()} appliqué : ${TAUX_REMISE_PROMO * 100} % de remise.`;
+  } else {
+    codePromo = "";
+    messageCodePromo.textContent = "Code inconnu.";
+  }
+  afficherPanier();
+});
 champRecherche.addEventListener("input", afficherCatalogue);
 filtreCategorie.addEventListener("change", afficherCatalogue);
 choixTri.addEventListener("change", () => {
@@ -209,4 +232,97 @@ ligneElement.appendChild(boutonMoins);
 ligneElement.appendChild(quantiteElement);
 ligneElement.appendChild(boutonPlus);
 
+*/
+/* Ancien branchement promo conservé :`r`nlet codePromoActif = "";
+
+function afficherResumeCommande(): void {
+
+    const resume = resumeCommande(
+        obtenirPanier(),
+        codePromoActif
+    );
+
+    const formatPrix = (prix: number): string => {
+        return prix.toLocaleString("fr-FR") + " FCFA";
+    };
+
+    const sousTotalElement =
+        document.querySelector("#sous-total");
+
+    const remiseElement =
+        document.querySelector("#remise");
+
+    const livraisonElement =
+        document.querySelector("#livraison");
+
+    const totalElement =
+        document.querySelector("#total-commande");
+
+    if (sousTotalElement) {
+        sousTotalElement.textContent =
+            formatPrix(resume.sousTotal);
+    }
+
+    if (remiseElement) {
+        remiseElement.textContent =
+            formatPrix(resume.remise);
+    }
+
+    if (livraisonElement) {
+        livraisonElement.textContent =
+            resume.livraison === 0
+                ? "Offerte"
+                : formatPrix(resume.livraison);
+    }
+
+    if (totalElement) {
+        totalElement.textContent =
+            formatPrix(resume.total);
+    }
+}
+const formulairePromo =
+    document.querySelector<HTMLFormElement>("#form-promo");
+
+const champCodePromo =
+    document.querySelector<HTMLInputElement>("#code-promo");
+
+const messagePromo =
+    document.querySelector<HTMLParagraphElement>("#message-promo");
+
+formulairePromo?.addEventListener("submit", (event) => {
+
+    event.preventDefault();
+
+    const code = champCodePromo?.value ?? "";
+
+    if (code.trim() === "") {
+        codePromoActif = "";
+
+        if (messagePromo) {
+            messagePromo.textContent = "";
+        }
+
+    } else if (codeValide(code)) {
+
+        codePromoActif = code;
+
+        if (messagePromo) {
+            messagePromo.textContent =
+                "Code TERANGA10 appliqué : 10 % de remise.";
+        }
+
+    } else {
+
+        codePromoActif = "";
+
+        if (messagePromo) {
+            messagePromo.textContent = "Code inconnu.";
+        }
+    }
+
+    afficherResumeCommande();
+});
+
+afficherResumeCommande();
+function afficherPanier()
 */

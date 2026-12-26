@@ -37,17 +37,28 @@
       <aside id="panier">
         <h2>Mon panier</h2>
         <ul id="lignes-panier"></ul>
-        <p class="total">Total : <strong id="total">0 F CFA</strong></p>
+                <p id="message-panier-vide">Votre panier est vide.</p>
+        <p>Nombre d'articles : <span id="nombre-articles">0</span></p>
+        <button id="btnVider" type="button" disabled>Vider le panier</button><section class="resume-commande" aria-labelledby="titre-resume">
+          <h3 id="titre-resume">Résumé de la commande</h3>
+          <form id="form-code-promo">
+            <label for="code-promo">Code promo</label>
+            <input id="code-promo" name="code-promo" type="text" autocomplete="off" />
+            <button type="submit">Appliquer</button>
+          </form>
+          <p id="message-code-promo" aria-live="polite"></p>
+          <dl>
+            <div><dt>Sous-total</dt><dd id="sous-total">0 F CFA</dd></div>
+            <div><dt>Remise</dt><dd id="remise">0 F CFA</dd></div>
+            <div><dt>Livraison</dt><dd id="livraison">0 F CFA</dd></div>
+            <div class="total"><dt>Total</dt><dd id="total">0 F CFA</dd></div>
+          </dl>
+        </section>
       </aside>
     </main>
 
-    <footer>
-      <p>Seynabou Massaly — 2026</p>
-    </footer>
-
-    <script type="module" src="/src/main.ts"></script>
-  </body>
-</html>
+    
+<!-- Ancienne section panier conservée :
 <section id="panier">
     <h2>Mon panier</h2>
 
@@ -68,3 +79,62 @@
     Vider le panier
 </button>
 </section>
+-->
+<footer>
+      <p>Seynabou Massaly — 2026</p>
+    </footer>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
+<!-- Ancien formulaire promo conservé :
+<section id="resume-commande">
+
+    <h2>Code promo et livraison</h2>
+
+    <form id="form-promo">
+
+        <label for="code-promo">
+            Code promo :
+        </label>
+
+        <input
+            type="text"
+            id="code-promo"
+            placeholder="Entrez votre code promo"
+        >
+
+        <button type="submit">
+            Appliquer
+        </button>
+
+    </form>
+
+    <p id="message-promo"></p>
+
+    <hr>
+
+    <p>
+        Sous-total :
+        <strong id="sous-total">0 FCFA</strong>
+    </p>
+
+    <p>
+        Remise :
+        <strong id="remise">0 FCFA</strong>
+    </p>
+
+    <p>
+        Livraison :
+        <strong id="livraison">0 FCFA</strong>
+    </p>
+
+    <hr>
+
+    <h3>
+        Total :
+        <strong id="total-commande">0 FCFA</strong>
+    </h3>
+
+</section>
+-->
